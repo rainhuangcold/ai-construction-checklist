@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI 施工品質缺失助理</title>
+  <style>
+    :root {
+      --bg-body: #f3f4f6;
+      --bg-main: #f9fafb;
+      --bg-card: #ffffff;
+      --border-subtle: #e5e7eb;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.12);
+      --accent-strong: #059669;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --danger: #ef4444;
+      --success: #16a34a;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --shadow-soft: 0 16px 40px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(circle at top left, rgba(129, 140, 248, 0.16), transparent 55%),
+        radial-gradient(circle at bottom right, rgba(52, 211, 153, 0.18), transparent 55%),
+        var(--bg-body);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(249, 250, 251, 0.86);
+      border-bottom: 1px solid rgba(209, 213, 219, 0.9);
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 18px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #22c55e, #10b981);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+
+    .header-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .header-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      font-size: 12px;
+    }
+
+    .header-tag {
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-tag span {
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .header-tag strong {
+      color: var(--accent-strong);
+      font-size: 11px;
+    }
+
+    main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px 18px 24px;
+    }
+
+    /* ---------- Tabs ---------- */
+
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      padding: 6px 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn span {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #22c55e, #0ea5e9);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 10px 25px rgba(16, 185, 129, 0.35);
+    }
+
+    .tab-btn.active span {
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .tab-panel {
+      display: none;
+      margin-top: 8px;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* ---------- Common UI ---------- */
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h2 .step-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: #ecfdf3;
+      color: var(--accent-strong);
+      border: 1px solid #bbf7d0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: #f3f4ff;
+      border: 1px solid #d4d4ff;
+      color: #4b5563;
+    }
+
+    .badge code {
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: #4f46e5;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 14px 14px 12px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .card-light-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 4px 0 8px;
+    }
+
+    label {
+      display: block;
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    label span.field-main {
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    label span.field-sub {
+      font-size: 11px;
+      color: #9ca3af;
+      margin-left: 4px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 7px 9px;
+      margin-top: 4px;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      font-size: 13px;
+      background: #ffffff;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease,
+        background 0.15s ease;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    input[type="file"] {
+      border-radius: 10px;
+      padding: 6px 9px;
+      background: #f9fafb;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent-soft);
+      background: #f9fffb;
+    }
+
+    button {
+      margin-top: 10px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: none;
+      font-size: 12px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #22c55e, #0ea5e9);
+      color: #ffffff;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.35);
+      transition: transform 0.12s ease, box-shadow 0.12s ease,
+        filter 0.12s ease;
+    }
+
+    button::after {
+      content: "→";
+      font-size: 11px;
+    }
+
+    button.secondary {
+      background: #e5e7eb;
+      color: #374151;
+      box-shadow: 0 6px 16px rgba(107, 114, 128, 0.18);
+    }
+
+    button.secondary::after {
+      content: "⟳";
+      font-size: 10px;
+    }
+
+    button.inline-ghost {
+      background: #ffffff;
+      color: #4b5563;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      box-shadow: none;
+    }
+
+    button.inline-ghost::after {
+      content: "⬇";
+      font-size: 11px;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.02);
+      box-shadow: 0 14px 30px rgba(16, 185, 129, 0.4);
+    }
+
+    pre {
+      background: #0f172a;
+      color: #e5e7eb;
+      border-radius: 10px;
+      padding: 8px 9px;
+      font-size: 11px;
+      max-height: 240px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      border: 1px solid #1f2937;
+      margin-top: 6px;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+        "Liberation Mono", "Courier New", monospace;
+      font-size: 11px;
+      padding: 2px 5px;
+      border-radius: 999px;
+      background: #111827;
+      border: 1px solid #4b5563;
+      color: #a5b4fc;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 12px;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    th,
+    td {
+      border: 1px solid #e5e7eb;
+      padding: 4px 6px;
+      text-align: left;
+    }
+
+    thead {
+      background: #f9fafb;
+    }
+
+    th {
+      font-weight: 500;
+      color: #6b7280;
+    }
+
+    #m7-save-status {
+      color: var(--success);
+      font-size: 12px;
+    }
+
+    .two-cols {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 960px) {
+      .header-inner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .header-right {
+        align-items: flex-start;
+      }
+      .two-cols {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      main {
+        padding-inline: 12px;
+      }
+      .card {
+        padding-inline: 12px;
+      }
+      button {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>
+          <span class="logo-dot"></span>
+          AI 施工品質缺失助理
+        </h1>
+        <p class="header-sub">
+          第18組(柯仲鍇 邱子宬 郭俊毅 吳予森 沈長豪)
+        </p>
+      </div>
+      <div class="header-right">
+        <div class="header-tag">
+          <span>Mode</span>
+          <strong>API Playground</strong>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Tabs -->
+    <nav class="top-nav">
+      <button class="tab-btn active" data-tab="basic">
+        工地基本資料
+      </button>
+      <button class="tab-btn" data-tab="files">
+        檔案與檢查表
+      </button>
+      <button class="tab-btn" data-tab="run">
+        圖片上傳與檢查執行報告生成
+      </button>
+      <button class="tab-btn" data-tab="review">
+        覆核
+      </button>
+      <button class="tab-btn" data-tab="dashboard">
+        工地總覽
+      </button>
+      <button class="tab-btn" data-tab="autoform">
+        自動填表
+      </button>
+    </nav>
+
+    <!-- ========== TAB 1：基本資料 ========== -->
+    <section class="tab-panel active" data-tab="basic">
+      <div class="card">
+        <h2>
+          <span class="step-tag">Flow</span>
+          基本流程說明
+        </h2>
+        <p class="card-light-note">
+          建議順序：先建立工地 → 在該工地下建立施工項目
+        </p>
+        <ol style="margin:4px 0 0; padding-left:20px; font-size:13px; color:var(--text-muted);">
+          <li>在 <strong>工地管理</strong> 新增工地。例：T1 工地。</li>
+          <li>在 <strong>工項管理</strong> 選擇工地，新增施工項目。例：混凝土工程。</li>
+        </ol>
+      </div>
+
+      <div class="two-cols">
+        <!-- 工地管理 -->
+        <section class="card">
+          <h2>
+            <span class="step-tag">1</span>
+            工地管理
+            <span class="badge"><code>/api/sites</code></span>
+          </h2>
+          <p class="card-light-note">
+            這裡用來建立「工地」基本資料，之後所有工項與檢查執行都會掛在某一個工地之下。
+          </p>
+          <form id="form-create-site">
+            <label>
+              <span class="field-main">工地名稱</span>
+              <span class="field-sub">name</span>
+              <input type="text" name="name" required />
+            </label>
+            <label>
+              <span class="field-main">工地位置</span>
+              <span class="field-sub">location（例如：新北市淡水區）</span>
+              <input type="text" name="location" />
+            </label>
+            <button type="submit">新增工地</button>
+            <button type="button" id="btn-refresh-sites" class="secondary">
+              重新載入工地列表
+            </button>
+          </form>
+          <small style="display:block; margin-top:6px; color:var(--text-muted);">工地列表（後端回傳）：</small>
+          <pre id="sites-list">尚未載入</pre>
+        </section>
+
+        <!-- 工項管理 -->
+        <section class="card">
+          <h2>
+            <span class="step-tag">2</span>
+            工項管理
+            <span class="badge"><code>/api/work-items</code></span>
+          </h2>
+          <p class="card-light-note">
+            在指定工地下新增「施工項目」，例如：混凝土工程、鋼筋工程等。
+          </p>
+          <form id="form-create-work-item">
+            <label>
+              <span class="field-main">所屬工地編號</span>
+              <span class="field-sub">site_id（先在上方建立工地）</span>
+              <select name="site_id" id="workitem-site-select"></select>
+            </label>
+            <label>
+              <span class="field-main">施工項目名稱</span>
+              <span class="field-sub">name（例如：混凝土工程）</span>
+              <input type="text" name="name" required />
+            </label>
+            <label>
+              <span class="field-main">工種（可選填）</span>
+              <span class="field-sub">trade（例如：RC、鋼構）</span>
+              <input type="text" name="trade" />
+            </label>
+            <button type="submit">新增施工項目</button>
+            <button type="button" id="btn-refresh-work-items" class="secondary">
+              重新載入工項列表
+            </button>
+          </form>
+          <small style="display:block; margin-top:6px; color:var(--text-muted);">施工項目列表：</small>
+          <pre id="workitems-list">尚未載入</pre>
+        </section>
+      </div>
+    </section>
+
+    <!-- ========== TAB 2：檔案與檢查表 ========== -->
+    <section class="tab-panel" data-tab="files">
+      <div class="card">
+        <h2>
+          <span class="step-tag">Flow</span>
+          檔案與檢查表流程
+        </h2>
+        <p class="card-light-note">
+          一般流程：先把檢查表 PDF 上傳 → 產生 file_id → 用 file_id 呼叫「抽取檢查表模板」，就會建立 checklist。→輸入Run表中→可從下方檢查表模板進行編輯
+        </p>
+      </div>
+
+      <div class="two-cols">
+        <!-- PDF / 檔案上傳 -->
+        <section class="card">
+          <h2>
+            <span class="step-tag">3</span>
+            PDF / 檔案上傳
+            <span class="badge"><code>/api/files/upload</code></span>
+          </h2>
+          <p class="card-light-note">
+            上傳檢查表 PDF 或圖片，綁定到某一個工地 / 施工項目。此步驟主要用來建立檢查表模板，<strong>不需要填 Run 編號</strong>。
+          </p>
+          <form id="form-upload-files" enctype="multipart/form-data">
+            <label>
+              <span class="field-main">工地編號</span>
+              <span class="field-sub">site_id</span>
+              <input type="text" name="site_id" placeholder="例如：1" required />
+            </label>
+            <label>
+              <span class="field-main">施工項目編號</span>
+              <span class="field-sub">work_item_id</span>
+              <input type="text" name="work_item_id" placeholder="例如：1" required />
+            </label>
+            <label>
+              <span class="field-main">選擇 PDF 或圖片（可多選）</span>
+              <input type="file" name="files" multiple />
+            </label>
+            <div style="margin-top:8px;">
+              <label>
+                每幾張照片為一份檢查表？
+                <input
+                  type="number"
+                  id="files-photos-per-checklist"
+                  min="0"
+                  placeholder="例如：1 或 2"
+                  style="width:80px;"
+                />
+              </label>
+              <div style="font-size:11px; color:#6b7280; margin-top:4px;">
+                留空或 0：只上傳檔案，不自動抽檢查表。<br />
+                填 1：每張照片一份檢查表（2 張 → 2 份）。<br />
+                填 2：每 2 張一份檢查表（2 張 → 1 份；4 張 → 2 份）。
+              </div>
+            </div>
+            <button type="submit">上傳檔案</button>
+          </form>
+          <small style="display:block; margin-top:6px; color:var(--text-muted);">
+            上傳結果：
+          </small>
+          <pre id="files-upload-result">尚未上傳</pre>
+        </section>
+
+        <!-- 從檔案抽取檢查表 -->
+        <section class="card">
+          <h2>
+            <span class="step-tag">4</span>
+            從檔案抽取檢查表模板
+            <span class="badge"><code>/api/checklists/extract-from-file/:fileId</code></span>
+          </h2>
+          <p class="card-light-note">
+            這一步會呼叫 Claude，把 PDF 解析成檢查表欄位，並建立新的 checklist。
+          </p>
+          <form id="form-extract-checklist">
+            <label>
+              <span class="field-main">檔案編號</span>
+              <span class="field-sub">fileId（上一步回傳的 file_id）</span>
+              <input type="text" name="fileId" placeholder="例如：1" />
+            </label>
+            <button type="submit">抽取檢查表模板</button>
+          </form>
+          <pre id="checklist-extract-result">尚未抽取</pre>
+        </section>
+      </div>
+
+      <!-- 檢查表 Run -->
+      <section class="card">
+        <h2>
+          <span class="step-tag">5</span>
+          檢查表 Run（檢查執行）建立 & 草稿查詢
+          <span class="badge"><code>/api/checklist-runs</code></span>
+        </h2>
+        <p class="card-light-note">
+          Run 可以想成「這一次的現場巡檢」。建立時需指定工地、施工項目與檢查表模板。
+        </p>
+        <div class="two-cols">
+          <div>
+            <form id="form-create-run">
+              <label>
+                <span class="field-main">工地編號</span>
+                <span class="field-sub">site_id</span>
+                <input type="text" name="site_id" placeholder="例如：1" required />
+              </label>
+              <label>
+                <span class="field-main">施工項目編號</span>
+                <span class="field-sub">work_item_id</span>
+                <input type="text" name="work_item_id" placeholder="例如：1" required />
+              </label>
+              <label>
+                <span class="field-main">檢查表編號</span>
+                <span class="field-sub">checklist_id（哪一份檢查表）</span>
+                <input type="text" name="checklist_id" placeholder="例如：1" required />
+              </label>
+              <label>
+                <span class="field-main">檢查日期（可留空）</span>
+                <span class="field-sub">run_date</span>
+                <input type="date" name="run_date" />
+              </label>
+              <button type="submit">建立檢查執行（Run）</button>
+            </form>
+            <small style="display:block; margin-top:6px; color:var(--text-muted);">
+              最新建立的 Run：
+            </small>
+            <pre id="run-created">尚未建立</pre>
+          </div>
+
+          <div>
+            <form id="form-get-run-draft">
+              <label>
+                <span class="field-main">查詢草稿用的檢查執行編號</span>
+                <span class="field-sub">runId（即 checklist_run_id）</span>
+                <input type="text" name="runId" placeholder="例如：1" />
+              </label>
+              <button type="submit" class="secondary">取得草稿 JSON</button>
+            </form>
+            <pre id="run-draft">尚未查詢</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 檢查表模板編輯 -->
+      <section class="card">
+        <h2>
+          <span class="step-tag">6</span>
+          檢查表模板編輯
+          <span class="badge"><code>/api/checklists/:id</code></span>
+        </h2>
+        <p class="card-light-note">
+          如果 AI 從 PDF 抽出來的檢查表還需要調整，可以在這裡直接修改欄位、phase、順序等。
+        </p>
+        <form id="form-load-checklist">
+          <label>
+            <span class="field-main">檢查表編號</span>
+            <span class="field-sub">checklist_id</span>
+            <input
+              type="text"
+              name="checklist_id"
+              id="edit-checklist-id"
+              placeholder="例如：1"
+            />
+          </label>
+          <button type="submit">載入檢查表</button>
+        </form>
+
+        <div id="edit-checklist-section" style="margin-top: 10px; display: none;">
+          <label>
+            <span class="field-main">檢查表名稱</span>
+            <input type="text" id="edit-checklist-name" />
+          </label>
+          <label>
+            <span class="field-main">檢查表說明</span>
+            <textarea
+              id="edit-checklist-desc"
+              rows="3"
+              style="width: 100%; box-sizing: border-box; margin-top: 4px;"
+            ></textarea>
+          </label>
+
+          <hr style="border:none; border-top:1px solid var(--border-subtle); margin:10px 0;" />
+          <small style="color:var(--text-muted);">
+            檢查項目（可直接修改文字、<strong>檢查標準</strong>、輸入型別、phase 等，完成後按「儲存變更」）：
+          </small>
+          <div id="edit-checklist-items" style="margin-top: 8px;"></div>
+          <button id="btn-add-checklist-item" style="margin-top: 10px;">
+            新增檢查項目
+          </button>
+          <button id="btn-save-checklist" style="margin-top: 10px;">
+            儲存變更
+          </button>
+        </div>
+      </section>
+      </section>
+      <!-- 🔍 全域 API Debug 區（暫時隱藏；之後要用把 style="display:none" 拿掉即可） -->
+      <section class="card" id="global-debug-card" style="display:none;">
+        <h2>
+          <span class="step-tag">Debug</span>
+          API Debug 區（最後一次回傳）
+          <span class="badge"><code>last-response</code></span>
+        </h2>
+        <p class="card-light-note">
+          這裡會顯示「前端最近一次呼叫任何 API」的原始 JSON 回傳內容。
+        </p>
+        <pre id="last-response">尚未呼叫 API</pre>
+      </section>
+
+
+    <!-- ========== TAB 3：圖片與檢查執行 ========== -->
+    <section class="tab-panel" data-tab="run">
+      <div class="card">
+        <h2>
+          <span class="step-tag">Flow</span>
+          圖片上傳檢查以及報告填寫
+        </h2>
+        <p class="card-light-note">
+          先將施工現場照片上傳並指定施工前中後(Phase) → 後端進行 AI 判讀  → 進行人工細節增加(例如數值)→ 在 8頁面載入 run，就能看到 AI 判定結果與相關照片，並填寫人工結論 → 生成PDF/WORD
+        </p>
+      </div>
+
+      <!-- 施工現場圖片上傳 -->
+      <section class="card">
+        <h2>
+          <span class="step-tag">7</span>
+          施工現場圖片上傳（含 phase）
+          <span class="badge"><code>/api/images/upload</code></span>
+        </h2>
+        <p class="card-light-note">
+          每張照片需要綁定一個檢查執行（Run），並標記施工階段（施工前 / 施工中 / 施工後）。
+        </p>
+        <form id="form-upload-images" enctype="multipart/form-data">
+          <label>
+            <span class="field-main">工地編號</span>
+            <span class="field-sub">site_id</span>
+            <input type="text" name="site_id" placeholder="例如：1" required />
+          </label>
+          <label>
+            <span class="field-main">施工項目編號</span>
+            <span class="field-sub">work_item_id</span>
+            <input type="text" name="work_item_id" placeholder="例如：1" required />
+          </label>
+          <label>
+            <span class="field-main">檢查執行編號</span>
+            <span class="field-sub">checklist_run_id</span>
+            <input type="text" name="checklist_run_id" placeholder="例如：1" required />
+          </label>
+          <label>
+            <span class="field-main">施工階段</span>
+            <span class="field-sub">phase</span>
+            <select name="phase">
+              <option value="pre">施工前（pre）</option>
+              <option value="mid">施工中（mid）</option>
+              <option value="post">施工後（post）</option>
+            </select>
+          </label>
+          <label>
+            <span class="field-main">對應檢查項目編號（可留空）</span>
+            <span class="field-sub">checklist_item_id</span>
+            <input type="text" name="checklist_item_id" placeholder="若要指定某一檢查項目再填寫" />
+          </label>
+          <label>
+            <span class="field-main">選擇現場照片（可多張）</span>
+            <input type="file" name="images" multiple />
+          </label>
+          <button type="submit">圖片上傳</button>
+        </form>
+        <small style="display:block; margin-top:6px; color:var(--text-muted);">
+          上傳結果：
+        </small>
+        <pre id="images-upload-result">尚未上傳</pre>
+      </section>
+
+      <!-- 7.5 圖片人工細部判讀 / 管理 -->
+      <section
+        style="
+          margin-top:24px;
+          padding:16px;
+          background:#ffffff;
+          border-radius:12px;
+          box-shadow:0 10px 30px rgba(15,23,42,0.06);
+        "
+      >
+        <h3 style="margin:0 0 8px; font-size:16px; font-weight:600; color:#0f172a;">
+          圖片人工細部判讀 / 管理
+        </h3>
+
+        <form id="form-m7-image-tools"
+              style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:8px;">
+          <label style="font-size:13px; color:#0f172a;">
+            檢查執行編號 checklist_run_id
+            <input id="m75-run-id"
+                   name="checklist_run_id"
+                   type="number"
+                   min="1"
+                   style="margin-left:4px; width:80px; padding:4px 6px; border-radius:6px; border:1px solid #cbd5e1;">
+          </label>
+
+          <label style="font-size:13px; color:#0f172a; margin-left:12px;">
+            施工階段 phase
+            <select id="m75-phase"
+                    name="phase"
+                    style="margin-left:4px; padding:4px 6px; border-radius:6px; border:1px solid #cbd5e1;">
+              <option value="all">全部</option>
+              <option value="pre">施工前 pre</option>
+              <option value="mid">施工中 mid</option>
+              <option value="post">施工後 post</option>
+            </select>
+          </label>
+
+          <button type="submit"
+                  id="btn-m7-load-images"
+                  style="
+                    margin-left:12px;
+                    padding:6px 18px;
+                    border-radius:20px;
+                    border:none;
+                    cursor:pointer;
+                    background:radial-gradient(circle at top left,#5eead4,#22c55e);
+                    color:white;
+                    font-size:13px;
+                    font-weight:600;
+                  ">
+            載入圖片 →
+          </button>
+          <button id="m8-ai-eval-btn">先讓 AI 自動判定</button>
+          <span style="font-size:12px; color:#6b7280;">
+            （依 phase 篩選；圖片卡片可重新排序位置、儲存、刪除）
+          </span>
+        </form>
+
+        <pre id="m7-image-detail-debug"
+             style="
+               margin-top:4px;
+               padding:8px;
+               min-height:24px;
+               background:#020617;
+               color:#e5e7eb;
+               font-size:11px;
+               border-radius:8px;
+               overflow:auto;
+             "></pre>
+
+        <div id="m7-image-cards"
+             style="margin-top:12px; display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px;">
+        </div>
+      </section>
+
+      <!-- M7 檢查執行 / 填寫結果 + 報告 -->
+      <section class="card">
+        <h2>
+          <span class="step-tag">8</span>
+          檢查執行 / 填寫結果 / WORD生成
+          <span class="badge"><code>/api/checklist-runs/:runId</code></span>
+        </h2>
+        <p class="card-light-note">
+          在這裡載入指定的檢查執行編號（runId），就能看到每一條檢查項目、AI 判定結果與照片，並輸入人工結論與改善措施。
+        </p>
+        <form id="form-m7-load-run">
+          <label>
+            <span class="field-main">檢查執行編號</span>
+            <span class="field-sub">checklist_run_id（runId）</span>
+            <input type="number" name="run_id" placeholder="例如：1" required />
+          </label>
+          <button type="submit">載入此 Run 的檢查表與圖片</button>
+          <button type="button" id="btn-generate-report-docx" class="inline-ghost">
+            下載 Word 報告（.docx）
+          </button>
+        </form>
+
+        <div id="m7-run-section" style="margin-top: 10px; display: none;">
+          <div id="m7-run-meta" style="font-size:13px; color:var(--text-muted); margin:8px 0;"></div>
+
+          <table>
+            <thead>
+              <tr>
+                <th style="width:4%;">#</th>
+                <th style="width:13%;">檢查項目</th>
+                <th style="width:13%;">檢查標準</th> 
+                <th style="width:10%;">施工階段</th>
+                <th style="width:10%;">AI 判定</th>
+                <th style="width:12%;">人工結果</th>
+                <th style="width:24%;">人工說明 / 改善措施</th>
+                <th style="width:14%;">相關照片</th>
+              </tr>
+            </thead>
+            <tbody id="m7-run-table-body">
+            </tbody>
+          </table>
+
+          <button id="m7-btn-save-run" style="margin-top:10px;">
+            儲存檢查結果（寫入 checklist_run_items）
+          </button>
+          <span id="m7-save-status" style="margin-left:8px;"></span>
+        </div>
+      </section>
+
+      <!-- 產生檢查報告 PDF -->
+      <section class="card">
+        <h2>
+          <span class="step-tag">9</span>
+          產生檢查報告 PDF
+          <span class="badge"><code>/api/reports/checklist-run/:runId/pdf</code></span>
+        </h2>
+        <p class="card-light-note">
+          當人工結果確認無誤後，可輸入同一個 runId 生成檢查報告 PDF 檔。
+        </p>
+        <form id="form-generate-report">
+          <label>
+            <span class="field-main">檢查執行編號</span>
+            <span class="field-sub">checklist_run_id（runId）</span>
+            <input type="number" name="runId" required />
+          </label>
+        </form>
+        <button form="form-generate-report" type="submit">生成檢查報告 PDF</button>
+        <p style="margin:6px 0 0; font-size:12px; color:var(--text-muted);">
+          建議流程：先在「基本資料」與「圖片與檢查執行」分頁完成設定與填寫，再回到這裡輸入相同的 runId 產出報告即可。
+        </p>
+      </section>
+    </section>
+
+    <!-- ========== TAB 4：專家覆核（M10） ========== -->
+    <section class="tab-panel" data-tab="review">
+      <div class="card">
+        <h2>
+          <span class="step-tag">Flow</span>
+          覆核流程
+        </h2>
+        <p class="card-light-note">
+          當 AI 與現場人員的填寫完成後，可以將整個 Run 標記為「已完成」
+        </p>
+      </div>
+
+      <!-- M10 專家覆核 -->
+      <section class="card">
+        <h2>
+          <span class="step-tag">10</span>
+          覆核
+          <span class="badge"><code>/api/m10</code></span>
+        </h2>
+
+        <div class="two-cols">
+          <div>
+            <h3 style="font-size:13px; margin:0 0 4px;"> 將整個 Run 標記為 completed</h3>
+            <p class="card-light-note">
+              當這一次檢查的所有項目都確認完畢後，可以將該 Run 標記為已完成。
+            </p>
+            <form id="form-m10-complete">
+              <label>
+                <span class="field-main">檢查執行編號</span>
+                <span class="field-sub">run_id</span>
+                <input type="number" name="run_id" />
+              </label>
+              <button type="submit">標記為 completed</button>
+            </form>
+            <pre id="m10-complete-result">尚未操作</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 歷史報告查詢 -->
+      <section class="card">
+        <h2>
+          <span class="step-tag">11</span>
+          歷史報告查詢
+          <span class="badge"><code>/api/reports/history</code></span>
+        </h2>
+        <p class="card-light-note">
+          列出最近的檢查執行批次（Run），並可直接開啟對應的 PDF / Word 報告，方便覆核與複查。
+        </p>
+
+        <button type="button" id="btn-load-report-history">
+          載入最近 20 筆檢查批次
+        </button>
+
+        <small style="display:block; margin-top:6px; color:var(--text-muted);">
+          查詢結果：
+        </small>
+        <table id="report-history-table">
+          <thead>
+            <tr>
+              <th style="width:8%;">Run ID</th>
+              <th style="width:20%;">工地</th>
+              <th style="width:18%;">施工項目</th>
+              <th style="width:22%;">檢查表</th>
+              <th style="width:18%;">日期 / 建立時間</th>
+              <th style="width:8%;">狀態</th>
+              <th style="width:10%;">AI 準確率</th> 
+              <th style="width:12%;">報告</th>
+            </tr>
+          </thead>
+          <tbody id="report-history-table-body">
+            <tr>
+              <td colspan="8" style="text-align:center; color:#9ca3af;">
+                尚未載入，請先點「載入最近 20 筆檢查批次」
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <pre id="report-history-debug" style="margin-top:6px; font-size:11px;">
+          尚未查詢
+        </pre>
+      </section>
+        </section>
+
+      <!-- ========== TAB 5：自動填表 ========== -->
+      <section class="tab-panel" data-tab="autoform">
+        <section id="section-12">
+          <h2>12｜自動填表（依 Run 直接產生檢查表 Word）</h2>
+
+          <div class="card">
+            <h3>1. 選擇要自動填表的檢查批次（Run）</h3>
+            <button id="m12-load-runs-btn">
+              載入最近 20 筆檢查批次
+            </button>
+
+            <div style="margin-top: 12px;">
+              <label>Run 清單：</label>
+              <select id="m12-run-select" style="min-width: 320px;">
+                <option value="">（尚未載入）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top: 16px;">
+            <h3>2. 自動填表預覽</h3>
+            <button id="m12-preview-btn" class="secondary">
+              取得自動填表預覽（JSON）
+            </button>
+            <button id="m12-download-docx-btn">
+              下載填寫好的 Word 檔
+            </button>
+
+            <pre id="m12-preview-json" style="margin-top: 12px; max-height: 320px; overflow: auto;">
+（預覽資料會顯示在這裡）
+            </pre>
+          </div>
+        </section>
+      </section>
+
+      <!-- ========== TAB 6：工地總覽（M12） ========== -->
+      <section class="tab-panel" data-tab="dashboard">
+        <section id="site-dashboard-section" class="card">
+          <h2>
+            <span class="step-tag">M12</span>
+            工地總覽 / 檢查紀錄樹狀管理
+            <span class="badge"><code>/api/dashboard/sites</code></span>
+          </h2>
+
+          <p class="card-light-note">
+            依工地 → 工項 → RUN 查看所有檢查表、PDF、圖片與報告。<br>
+            支援「深度刪除」（連同相關圖片、PDF、AI 判定與檢查紀錄一併移除），請謹慎操作。
+          </p>
+
+          <button type="button" id="btn-load-site-dashboard">
+            重新載入工地總覽
+          </button>
+
+          <pre id="site-dashboard-debug" style="
+              margin-top:8px;
+              max-height:160px;
+              overflow:auto;
+              background:#0f172a;
+              color:#e5e7eb;
+              font-size:11px;
+              padding:8px;
+              border-radius:6px;
+          ">尚未載入</pre>
+
+          <div id="site-dashboard-tree" style="margin-top:12px;"></div>
+        </section>
+      </section>
+    
+
+  </main>
+
+  <script src="main.js"></script>
+  <script>
+    // 分頁切換邏輯
+    document.addEventListener("DOMContentLoaded", () => {
+      const tabs = document.querySelectorAll(".tab-btn");
+      const panels = document.querySelectorAll(".tab-panel");
+
+      function activateTab(name) {
+        tabs.forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.tab === name);
+        });
+        panels.forEach((p) => {
+          p.classList.toggle("active", p.dataset.tab === name);
+        });
+      }
+
+      tabs.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activateTab(btn.dataset.tab);
+        });
+      });
+
+      const firstActive = document.querySelector(".tab-btn.active");
+      activateTab(firstActive ? firstActive.dataset.tab : "basic");
+    });
+  </script>
+</body>
+</html>
